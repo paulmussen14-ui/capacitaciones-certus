@@ -1183,7 +1183,7 @@ Vale el **50 %** de la nota. Se califica con 5 criterios de 0 a 4 puntos (20 en 
 
 ### 4.1 Preparación
 
-- [ ] Rama: `feature/asignacion-progreso`.
+- [x] Rama: `feature/asignacion-progreso`.
 
 ### 4.2 Endpoints
 
@@ -1196,23 +1196,23 @@ Vale el **50 %** de la nota. Se califica con 5 criterios de 0 a 4 puntos (20 en 
 
 ### 4.3 Reglas de negocio
 
-- [ ] Estados válidos: `pendiente`, `en_curso`, `completada`.
-- [ ] Un docente **solo ve y modifica sus propias inscripciones** (comprobar el dueño en el backend).
-- [ ] Al llegar el progreso a 100 %, el estado pasa a `completada` y se registra `completada_en`.
-- [ ] No se puede asignar dos veces la misma capacitación al mismo docente (la base ya lo impide; devuelve un mensaje claro, no un error técnico).
-- [ ] Toda asignación y cambio de estado queda con fecha.
-- [ ] Al completar se genera la constancia **dentro de una transacción** (`BEGIN` / `COMMIT`) para que nunca queden datos a medias.
+- [x] Estados válidos: `pendiente`, `en_curso`, `completada`.
+- [x] Un docente **solo ve y modifica sus propias inscripciones** (comprobar el dueño en el backend).
+- [x] Al llegar el progreso a 100 %, el estado pasa a `completada` y se registra `completada_en`.
+- [x] No se puede asignar dos veces la misma capacitación al mismo docente (la base ya lo impide; devuelve un mensaje claro, no un error técnico).
+- [x] Toda asignación y cambio de estado queda con fecha.
+- [x] Al completar se genera la constancia **dentro de una transacción** (`BEGIN` / `COMMIT`) para que nunca queden datos a medias.
 
 ### 4.4 Pantallas
 
-- [ ] Docente > **Mis capacitaciones:** tarjetas con barra de progreso, estado (Badge) y botón para actualizar.
-- [ ] Administrador > **Asignar:** elegir capacitación, marcar docentes y confirmar.
+- [x] Docente > **Mis capacitaciones:** tarjetas con barra de progreso, estado (Badge) y botón para actualizar.
+- [x] Administrador > **Asignar:** elegir capacitación, marcar docentes y confirmar.
 
 ### 4.5 Pruebas y cierre
 
-- [ ] Un docente no puede modificar la inscripción de otro (devuelve 403 o 404).
-- [ ] El progreso solo acepta valores de 0 a 100.
-- [ ] Asignar duplicado muestra un aviso entendible.
+- [x] Un docente no puede modificar la inscripción de otro (devuelve 403 o 404).
+- [x] El progreso solo acepta valores de 0 a 100.
+- [x] Asignar duplicado muestra un aviso entendible.
 
 ```bash
 git add .

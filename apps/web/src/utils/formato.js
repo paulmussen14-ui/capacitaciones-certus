@@ -13,6 +13,14 @@ export function formatearRango(inicio, fin) {
     return '—';
 }
 
+// Fecha de hoy como AAAA-MM-DD en la hora del navegador (para comparar con fechas límite)
+export function hoyISO() {
+    const hoy = new Date();
+    const mes = String(hoy.getMonth() + 1).padStart(2, '0');
+    const dia = String(hoy.getDate()).padStart(2, '0');
+    return `${hoy.getFullYear()}-${mes}-${dia}`;
+}
+
 // Para marcas de tiempo completas (por ejemplo la fecha de alta de una cuenta)
 export function formatearMarcaDeTiempo(marca) {
     if (!marca) return null;

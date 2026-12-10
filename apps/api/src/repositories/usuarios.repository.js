@@ -110,6 +110,17 @@ export async function actualizarFoto(id, fotoUrl) {
 }
 
 
+// Para asignar capacitaciones: solo cuentas de docentes que estén activas
+export async function buscarDocentesActivosPorIds(ids) {
+    const resultado = await query(
+        `SELECT id, nombres, apellidos
+        FROM usuarios
+        WHERE id = ANY($1::int[]) AND rol = 'docente' AND activo`,
+        [ids],
+    );
+    return resultado.rows;
+}
+
 export async function capacitacionesDeUsuario(id) {
     const resultado = await query(
         `SELECT c.id AS capacitacion_id, c.titulo, c.duracion_horas, c.imagen_url,

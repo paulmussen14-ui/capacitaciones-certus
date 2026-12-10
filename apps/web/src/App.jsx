@@ -1,13 +1,15 @@
 import { Route, Routes } from "react-router-dom";
 import AdminLayout from "./components/AdminLayout/AdminLayout";
+import DocenteLayout from "./components/DocenteLayout/DocenteLayout";
 import ProtectedRoute from "./components/ProtectedRoute/ProtectedRoute";
 import RedirectInicio from "./components/ProtectedRoute/RedirectInicio";
 import AdminInicio from "./pages/AdminInicio/AdminInicio";
+import Asignar from "./pages/Asignar/Asignar";
 import Capacitaciones from "./pages/Capacitaciones/Capacitaciones";
 import Docentes from "./pages/Docentes/Docentes";
 import Login from "./pages/Login/Login";
 import Metricas from "./pages/Metricas/Metricas";
-import Panel from "./pages/Panel/Panel";
+import MisCapacitaciones from "./pages/MisCapacitaciones/MisCapacitaciones";
 
 export default function App() {
   return (
@@ -15,7 +17,9 @@ export default function App() {
       <Route path="/login" element={<Login />} />
 
       <Route element={<ProtectedRoute roles={["docente"]} />}>
-        <Route path="/docente" element={<Panel titulo="Panel del docente" />} />
+        <Route element={<DocenteLayout />}>
+          <Route path="/docente" element={<MisCapacitaciones />} />
+        </Route>
       </Route>
 
       <Route element={<ProtectedRoute roles={["administrador"]} />}>
@@ -23,6 +27,7 @@ export default function App() {
           <Route path="/admin" element={<AdminInicio />} />
           <Route path="/admin/capacitaciones" element={<Capacitaciones />} />
           <Route path="/admin/docentes" element={<Docentes />} />
+          <Route path="/admin/asignar" element={<Asignar />} />
           <Route path="/admin/metricas" element={<Metricas />} />
         </Route>
       </Route>
