@@ -44,6 +44,17 @@ export function enteroPositivo(valor, nombreCampo, maximo) {
     return numero;
 }
 
+export function enteroEnRango(valor, nombreCampo, minimo, maximo) {
+    const numero =
+        typeof valor === "string" && valor.trim() !== "" ? Number(valor) : valor;
+    if (!Number.isInteger(numero) || numero < minimo || numero > maximo) {
+        throw new ValidationError(
+        `${nombreCampo} debe ser un número entero entre ${minimo} y ${maximo}`,
+        );
+    }
+    return numero;
+}
+
 export function fechaOpcional(valor, nombreCampo) {
     if (valor === undefined || valor === null || valor === "") return null;
     if (typeof valor !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(valor)) {
