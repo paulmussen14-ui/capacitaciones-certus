@@ -5,9 +5,11 @@ import Modal from '../../components/Modal/Modal';
 import Spinner from '../../components/Spinner/Spinner';
 import { useLista } from '../../hooks/useLista';
 import { useToast } from '../../hooks/useToast';
+import { descargarConstancia } from '../../services/constancias';
 import { actualizarProgreso, listarMisInscripciones } from '../../services/inscripciones';
 import InscripcionCard from './InscripcionCard';
 import ProgresoForm from './ProgresoForm';
+import ResumenDocente from './ResumenDocente';
 // Reutiliza la rejilla y las tarjetas del catálogo
 import '../Capacitaciones/Capacitaciones.css';
 import './MisCapacitaciones.css';
@@ -45,6 +47,15 @@ export default function MisCapacitaciones() {
         recargar();
     }
 
+    async function descargar(inscripcion) {
+        try {
+            await descargarConstancia(inscripcion.constancia_id);
+            toast.exito('Constancia descargada.');
+        } catch (err) {
+            toast.error(err.message);
+        }
+    }
+
     const mensajeVacio =
         filas.length === 0
             ? 'Aún no tienes capacitaciones asignadas. Cuando el administrador te asigne una, aparecerá aquí.'
@@ -60,6 +71,13 @@ export default function MisCapacitaciones() {
                     </p>
                 </div>
             </div>
+
+            {!error && filas.length > 0 && (
+                <>
+                    <ResumenDocente inscripciones={filas} onActualizar={setEditando} />
+                    <h2 className="resumen__subtitulo">Todas tus capacitaciones</h2>
+                </>
+            )}
 
             <div className="toolbar">
                 <div className="filtros" role="group" aria-label="Filtrar por estado">
@@ -95,7 +113,12 @@ export default function MisCapacitaciones() {
             ) : (
                 <div className={`cap-grid${cargando ? ' is-loading' : ''}`} aria-busy={cargando}>
                     {visibles.map((fila) => (
-                        <InscripcionCard key={fila.id} inscripcion={fila} onActualizar={setEditando} />
+                        <InscripcionCard
+                            key={fila.id}
+                            inscripcion={fila}
+                            onActualizar={setEditando}
+                            onDescargar={descargar}
+                        />
                     ))}
                 </div>
             )}

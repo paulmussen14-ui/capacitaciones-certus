@@ -2,14 +2,15 @@ import Badge from '../../components/Badge/Badge';
 import BarraProgreso from '../../components/BarraProgreso/BarraProgreso';
 import Button from '../../components/Button/Button';
 import { ESTADOS } from '../../utils/estadosInscripcion';
-import { formatearFecha, hoyISO } from '../../utils/formato';
+import { formatearFecha } from '../../utils/formato';
+import { describirPlazo, diasHasta } from '../../utils/plazos';
 import { Portada } from '../Capacitaciones/CapacitacionCard';
 
-export default function InscripcionCard({ inscripcion, onActualizar }) {
+export default function InscripcionCard({ inscripcion, onActualizar, onDescargar }) {
     const i = inscripcion;
     const estado = ESTADOS[i.estado];
     const completada = i.estado === 'completada';
-    const vencida = !completada && i.fecha_limite && i.fecha_limite < hoyISO();
+    const plazo = completada ? null : describirPlazo(diasHasta(i.fecha_limite));
 
     return (
         <article className="cap-card">
@@ -32,7 +33,7 @@ export default function InscripcionCard({ inscripcion, onActualizar }) {
                         <dt>Fecha límite</dt>
                         <dd>
                             {i.fecha_limite ? formatearFecha(i.fecha_limite) : '—'}{' '}
-                            {vencida && <Badge tono="danger">Vencida</Badge>}
+                            {plazo && <Badge tono={plazo.tono}>{plazo.texto}</Badge>}
                         </dd>
                     </div>
                 </dl>
@@ -45,9 +46,18 @@ export default function InscripcionCard({ inscripcion, onActualizar }) {
 
             <footer className="cap-card__acciones">
                 {completada ? (
-                    <span className="insc-nota">
-                        {i.tiene_constancia ? 'Constancia emitida' : 'Capacitación completada'}
-                    </span>
+                    i.constancia_id ? (
+                        <Button
+                            size="sm"
+                            variant="secondary"
+                            aria-label={`Descargar constancia de ${i.titulo}`}
+                            onClick={() => onDescargar(i)}
+                        >
+                            Descargar constancia
+                        </Button>
+                    ) : (
+                        <span className="insc-nota">Capacitación completada</span>
+                    )
                 ) : (
                     <Button size="sm" aria-label={`Actualizar progreso de ${i.titulo}`} onClick={() => onActualizar(i)}>
                         Actualizar progreso

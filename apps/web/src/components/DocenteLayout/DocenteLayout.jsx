@@ -6,6 +6,7 @@ import '../AdminLayout/AdminLayout.css';
 
 const ENLACES_DOCENTE = [
     { to: '/docente', texto: 'Mis capacitaciones', end: true },
+    { to: '/docente/constancias', texto: 'Mis constancias' },
 ];
 
 export default function DocenteLayout() {
