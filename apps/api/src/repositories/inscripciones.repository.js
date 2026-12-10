@@ -30,7 +30,8 @@ export async function listarDeUsuario(usuarioId) {
                 c.imagen_url,
                 to_char(c.fecha_inicio, 'YYYY-MM-DD') AS fecha_inicio,
                 to_char(c.fecha_fin, 'YYYY-MM-DD') AS fecha_fin,
-                EXISTS (SELECT 1 FROM constancias k WHERE k.inscripcion_id = i.id) AS tiene_constancia
+                EXISTS (SELECT 1 FROM constancias k WHERE k.inscripcion_id = i.id) AS tiene_constancia,
+                (SELECT k.id FROM constancias k WHERE k.inscripcion_id = i.id) AS constancia_id
         FROM inscripciones i
         JOIN capacitaciones c ON c.id = i.capacitacion_id
         WHERE i.usuario_id = $1

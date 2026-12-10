@@ -10,6 +10,8 @@ import Docentes from "./pages/Docentes/Docentes";
 import Login from "./pages/Login/Login";
 import Metricas from "./pages/Metricas/Metricas";
 import MisCapacitaciones from "./pages/MisCapacitaciones/MisCapacitaciones";
+import MisConstancias from "./pages/MisConstancias/MisConstancias";
+import Verificar from "./pages/Verificar/Verificar";
 
 export default function App() {
   return (
@@ -19,8 +21,13 @@ export default function App() {
       <Route element={<ProtectedRoute roles={["docente"]} />}>
         <Route element={<DocenteLayout />}>
           <Route path="/docente" element={<MisCapacitaciones />} />
+          <Route path="/docente/constancias" element={<MisConstancias />} />
         </Route>
       </Route>
+
+      {/* Pública: el QR de la constancia llega aquí sin iniciar sesión */}
+      <Route path="/verificar" element={<Verificar />} />
+      <Route path="/verificar/:codigo" element={<Verificar />} />
 
       <Route element={<ProtectedRoute roles={["administrador"]} />}>
         <Route element={<AdminLayout />}>
