@@ -1220,7 +1220,7 @@ git commit -m "feat: asignacion de capacitaciones y seguimiento de progreso"
 git push -u origin feature/asignacion-progreso
 ```
 
-- [ ] Pull Request y merge.
+- [x] Pull Request y merge.
 
 ---
 
@@ -1230,8 +1230,8 @@ git push -u origin feature/asignacion-progreso
 
 ### 5.1 Preparación
 
-- [ ] Rama: `feature/constancias`.
-- [ ] En `apps/api`: `npm install pdfkit qrcode`.
+- [x] Rama: `feature/constancias`.
+- [x] En `apps/api`: `npm install pdfkit qrcode`.
 
 ### 5.2 Endpoints
 
@@ -1243,22 +1243,22 @@ git push -u origin feature/asignacion-progreso
 
 ### 5.3 Reglas
 
-- [ ] **No se descarga** la constancia si la capacitación no está completada (validar en el backend).
-- [ ] Una sola constancia por inscripción (`UNIQUE` en la base).
-- [ ] La constancia incluye como mínimo: **nombre del docente, capacitación, fecha, duración y código** único; el QR apunta a la página de verificación.
-- [ ] El código se genera con un valor difícil de adivinar (por ejemplo `crypto.randomUUID()` recortado).
-- [ ] La verificación pública muestra solo lo necesario (nombre, capacitación, fecha), no datos sensibles.
+- [x] **No se descarga** la constancia si la capacitación no está completada (validar en el backend).
+- [x] Una sola constancia por inscripción (`UNIQUE` en la base).
+- [x] La constancia incluye como mínimo: **nombre del docente, capacitación, fecha, duración y código** único; el QR apunta a la página de verificación.
+- [x] El código se genera con un valor difícil de adivinar (por ejemplo `crypto.randomUUID()` recortado).
+- [x] La verificación pública muestra solo lo necesario (nombre, capacitación, fecha), no datos sensibles.
 
 ### 5.4 Pantallas
 
-- [ ] Docente > **Mis constancias:** lista con botón **Descargar PDF**.
-- [ ] Página pública **Verificar constancia** (campo de código y resultado).
+- [x] Docente > **Mis constancias:** lista con botón **Descargar PDF**.
+- [x] Página pública **Verificar constancia** (campo de código y resultado).
 
 ### 5.5 Pruebas y cierre
 
-- [ ] Intentar descargar una constancia de otro docente devuelve error de permisos.
-- [ ] Un código inventado en la verificación muestra "no válida".
-- [ ] El PDF abre bien y el QR se lee con el celular.
+- [x] Intentar descargar una constancia de otro docente devuelve error de permisos.
+- [x] Un código inventado en la verificación muestra "no válida".
+- [x] El PDF abre bien y el QR se lee con el celular.
 
 ```bash
 git add .
@@ -1266,7 +1266,7 @@ git commit -m "feat: constancias en PDF con codigo QR y verificacion publica"
 git push -u origin feature/constancias
 ```
 
-- [ ] Pull Request y merge.
+- [x] Pull Request y merge.
 
 ---
 
