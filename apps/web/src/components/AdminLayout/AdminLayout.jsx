@@ -8,6 +8,7 @@ const ENLACES_ADMIN = [
     { to: '/admin/capacitaciones', texto: 'Capacitaciones' },
     { to: '/admin/docentes', texto: 'Docentes' },
     { to: '/admin/asignar', texto: 'Asignar' },
+    { to: '/admin/reportes', texto: 'Reportes' },
     { to: '/admin/metricas', texto: 'Métricas' },
 ];
 

@@ -1276,7 +1276,7 @@ git push -u origin feature/constancias
 
 ### 6.1 Preparación
 
-- [ ] Rama: `feature/reportes`.
+- [x] Rama: `feature/reportes`.
 
 ### 6.2 Endpoints (solo administrador)
 
@@ -1288,18 +1288,18 @@ git push -u origin feature/constancias
 
 ### 6.3 Reglas
 
-- [ ] Los filtros son opcionales y combinables; construye el SQL con **parámetros** (nunca concatenes texto del usuario).
-- [ ] El CSV respeta los filtros aplicados.
-- [ ] Solo el administrador accede.
+- [x] Los filtros son opcionales y combinables; construye el SQL con **parámetros** (nunca concatenes texto del usuario).
+- [x] El CSV respeta los filtros aplicados.
+- [x] Solo el administrador accede.
 
 ### 6.4 Pantallas
 
-- [ ] Administrador > **Dashboard:** tarjetas con los totales y el porcentaje de cumplimiento (al final, si hay tiempo, una gráfica simple).
-- [ ] Administrador > **Reportes:** filtros arriba, tabla con resultados y botón **Exportar CSV**.
+- [x] Administrador > **Dashboard:** tarjetas con los totales y el porcentaje de cumplimiento (al final, si hay tiempo, una gráfica simple).
+- [x] Administrador > **Reportes:** filtros arriba, tabla con resultados y botón **Exportar CSV**.
 
 ### 6.5 Pruebas y cierre
 
-- [ ] Cada filtro por separado y combinados dan resultados coherentes.
+- [x] Cada filtro por separado y combinados dan resultados coherentes.
 - [ ] El CSV abre en Excel con tildes correctas (guárdalo en UTF-8 con BOM si hace falta).
 
 ```bash
