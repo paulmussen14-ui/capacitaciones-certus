@@ -88,6 +88,17 @@ Cada Pull Request y cada push a `develop`/`main` ejecuta GitHub Actions (`.githu
 - `database`: scripts SQL
 - `docs`: documentación del proyecto
 
+## Capturas
+
+| Pantalla | Vista |
+| --- | --- |
+| Inicio de sesión | ![Login](docs/capturas/login.png) |
+| Catálogo de capacitaciones | ![Capacitaciones](docs/capturas/capacitaciones.png) |
+| Docentes | ![Docentes](docs/capturas/docentes.png) |
+| Progreso del docente | ![Progreso](docs/capturas/progreso.png) |
+| Constancia con QR | ![Constancia](docs/capturas/constancia.png) |
+| Reportes y métricas | ![Reportes](docs/capturas/reportes.png) |
+
 ## Normas de trabajo
 
 - Ramas: `main` (estable) → `develop` → `feature/nombre-de-la-tarea`.
@@ -97,4 +108,4 @@ Cada Pull Request y cada push a `develop`/`main` ejecuta GitHub Actions (`.githu
 
 ## Integrantes
 
-(Agrega aquí los nombres del equipo)
+- Jean Paul Moncada Nateros, desarrollo full-stack, DevOps y documentación ([@paulmussen14-ui](https://github.com/paulmussen14-ui))
