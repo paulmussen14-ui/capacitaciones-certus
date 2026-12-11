@@ -1,0 +1,270 @@
+diff --git a/.env.example b/.env.example
+index 2f7c524..20a633d 100644
+--- a/.env.example
++++ b/.env.example
+@@ -8,6 +8,7 @@ DB_HOST=localhost
+ NODE_ENV=development
+ SESSION_SECRET=cambia_este_secreto_largo
+ 
++PUBLIC_WEB_URL=http://localhost:5173
+ ALLOWED_EMAIL_DOMAIN=certus.edu.pe
+ SESSION_HOURS=8
+ SEED_PASSWORD=cambia_esta_clave_de_prueba
+\ No newline at end of file
+diff --git a/apps/api/scripts/seed-usuarios.js b/apps/api/scripts/seed-usuarios.js
+index b69ce43..60cab9e 100644
+--- a/apps/api/scripts/seed-usuarios.js
++++ b/apps/api/scripts/seed-usuarios.js
+@@ -67,5 +67,5 @@ try {
+     console.error("No se pudieron crear los usuarios:", error.message);
+     process.exitCode = 1;
+ } finally {
+-    ;
++    await pool.end();
+ }
+\ No newline at end of file
+diff --git a/apps/api/src/app.js b/apps/api/src/app.js
+index f85a466..0203648 100644
+--- a/apps/api/src/app.js
++++ b/apps/api/src/app.js
+@@ -5,12 +5,13 @@ import cookieParser from "cookie-parser";
+ import routes from "./routes/index.js";
+ import { notFound, errorHandler } from "./middlewares/errorHandler.js";
+ import { DIR_UPLOADS } from "./utils/imagenes.js";
++import { env } from "./config/env.js";
+ 
+ const app = express();
+ 
+ app.use(helmet());
+-app.use(cors({ origin: "http://localhost:5173", credentials: true }));
+-app.use(express.json());
++app.use(cors({ origin: env.webUrl, credentials: true }));
++app.use(express.json({ limit: "100kb" }));
+ app.use(cookieParser());
+ 
+ // Imágenes subidas (nombres aleatorios, no se pueden listar)
+diff --git a/apps/api/src/config/db.js b/apps/api/src/config/db.js
+index 46c56f0..7e79311 100644
+--- a/apps/api/src/config/db.js
++++ b/apps/api/src/config/db.js
+@@ -3,4 +3,10 @@ import { env } from './env.js'
+ 
+ export const pool = new pg.Pool(env.db);
+ 
++// Si la base corta una conexión inactiva (reinicio, red...), pg emite 'error' en el pool.
++// Sin este manejador Node lo trata como error no capturado y se cierra toda la API.
++pool.on('error', (error) => {
++    console.error('Error inesperado en una conexión inactiva de la base de datos:', error.message);
++});
++
+ export const query = (text, params) => pool.query(text, params)
+diff --git a/apps/api/src/config/env.js b/apps/api/src/config/env.js
+index 91a1089..dce36e9 100644
+--- a/apps/api/src/config/env.js
++++ b/apps/api/src/config/env.js
+@@ -23,8 +23,30 @@ const sessionSecret = process.env.SESSION_SECRET;
+     );
+     }
+ 
++    // Dirección pública de la web (CORS y enlaces de verificación de constancias)
++    const webUrl = (process.env.PUBLIC_WEB_URL || "http://localhost:5173")
++    .trim()
++    .replace(/\/+$/, "");
++
++    // En producción no se aceptan los valores de ejemplo de .env.example
++    if (nodeEnv === "production") {
++    const conValorDeEjemplo = [
++        ["SESSION_SECRET", sessionSecret],
++        ["POSTGRES_PASSWORD", process.env.POSTGRES_PASSWORD],
++    ].filter(([, valor]) => !valor || valor.startsWith("cambia_"));
++
++    if (conValorDeEjemplo.length > 0) {
++        throw new Error(
++        `Configura valores reales en el .env de producción: ${conValorDeEjemplo
++            .map(([nombre]) => nombre)
++            .join(", ")}.`,
++        );
++    }
++    }
++
+     export const env = {
+     nodeEnv,
++    webUrl,
+     port: Number(process.env.API_PORT) || 3000,
+     db: {
+         host: process.env.DB_HOST || "localhost",
+diff --git a/apps/api/src/middlewares/errorHandler.js b/apps/api/src/middlewares/errorHandler.js
+index 888ae04..ad14ae2 100644
+--- a/apps/api/src/middlewares/errorHandler.js
++++ b/apps/api/src/middlewares/errorHandler.js
+@@ -21,6 +21,25 @@ export function errorHandler(err, req, res, next) {
+         });
+     }
+ 
++    if (err?.type === "entity.too.large") {
++        return res.status(413).json({
++        error: {
++            code: "PAYLOAD_TOO_LARGE",
++            message: "La petición es demasiado grande",
++        },
++        });
++    }
++
++    // Otros fallos de lectura de la petición (codificación no soportada, etc.)
++    if (err?.expose === true && err.status >= 400 && err.status < 500) {
++        return res.status(err.status).json({
++        error: {
++            code: "BAD_REQUEST",
++            message: "No se pudo procesar la petición",
++        },
++        });
++    }
++
+     const isKnown = err instanceof AppError;
+     const statusCode = isKnown ? err.statusCode : 500;
+ 
+diff --git a/apps/api/src/services/constancias.service.js b/apps/api/src/services/constancias.service.js
+index 1ddbcf2..a284804 100644
+--- a/apps/api/src/services/constancias.service.js
++++ b/apps/api/src/services/constancias.service.js
+@@ -1,3 +1,4 @@
++import { env } from "../config/env.js";
+ import { ForbiddenError, NotFoundError } from "../errors/AppError.js";
+ import * as constanciasRepository from "../repositories/constancias.repository.js";
+ import { generarPdfConstancia } from "./constanciaPdf.js";
+@@ -11,8 +12,7 @@ function nombreCompleto(fila) {
+ 
+ // El QR y el enlace apuntan a la página pública de verificación de la web
+ function urlBaseWeb() {
+-    const base = process.env.PUBLIC_WEB_URL || "http://localhost:5173";
+-    return base.replace(/\/+$/, "");
++    return env.webUrl;
+ }
+ 
+ export function listarDe(usuario) {
+diff --git a/apps/web/index.html b/apps/web/index.html
+index 68e5db0..54f544b 100644
+--- a/apps/web/index.html
++++ b/apps/web/index.html
+@@ -1,5 +1,5 @@
+ <!doctype html>
+-<html lang="en">
++<html lang="es">
+   <head>
+     <meta charset="UTF-8" />
+     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+diff --git a/apps/web/src/components/Button/Button.css b/apps/web/src/components/Button/Button.css
+index e7fb825..46a5fa3 100644
+--- a/apps/web/src/components/Button/Button.css
++++ b/apps/web/src/components/Button/Button.css
+@@ -59,4 +59,14 @@
+ 
+ .btn--danger:hover:not(:disabled) {
+   filter: brightness(0.9);
+-}
+\ No newline at end of file
++}
++
++/* En pantallas táctiles los botones miden al menos 44 px de alto */
++@media (pointer: coarse) {
++  .btn {
++    display: inline-flex;
++    align-items: center;
++    justify-content: center;
++    min-height: 2.75rem;
++  }
++}
+diff --git a/apps/web/src/components/Modal/Modal.css b/apps/web/src/components/Modal/Modal.css
+index f1bed4c..e0296fe 100644
+--- a/apps/web/src/components/Modal/Modal.css
++++ b/apps/web/src/components/Modal/Modal.css
+@@ -50,4 +50,11 @@
+ 
+ .modal__cerrar:focus-visible {
+     outline: 2px solid var(--color-primary);
+-}
+\ No newline at end of file
++}
++
++@media (pointer: coarse) {
++    .modal__cerrar {
++        width: 2.75rem;
++        height: 2.75rem;
++    }
++}
+diff --git a/apps/web/src/components/Navbar/Navbar.css b/apps/web/src/components/Navbar/Navbar.css
+index 3048638..a459308 100644
+--- a/apps/web/src/components/Navbar/Navbar.css
++++ b/apps/web/src/components/Navbar/Navbar.css
+@@ -31,8 +31,8 @@
+     display: inline-flex;
+     align-items: center;
+     justify-content: center;
+-    width: 2.5rem;
+-    height: 2.5rem;
++    width: 2.75rem;
++    height: 2.75rem;
+     border: 1px solid var(--color-border);
+     border-radius: var(--radius);
+     background: var(--color-surface);
+@@ -102,6 +102,12 @@
+     color: var(--color-text-muted);
+ }
+ 
++@media (pointer: coarse) {
++    .navbar__enlace {
++        padding-block: 0.75rem;
++    }
++}
++
+ @media (min-width: 768px) {
+     .navbar__nombre {
+         display: inline;
+diff --git a/apps/web/src/context/AuthProvider.jsx b/apps/web/src/context/AuthProvider.jsx
+index f583503..b0b4000 100644
+--- a/apps/web/src/context/AuthProvider.jsx
++++ b/apps/web/src/context/AuthProvider.jsx
+@@ -1,6 +1,7 @@
+ import { useCallback, useEffect, useMemo, useState } from "react";
+ import { AuthContext } from "./AuthContext";
+ import * as authApi from "../services/auth";
++import { EVENTO_SESION_VENCIDA } from "../services/api";
+ 
+ export default function AuthProvider({ children }) {
+     const [usuario, setUsuario] = useState(null);
+@@ -26,6 +27,12 @@ export default function AuthProvider({ children }) {
+         };
+     }, []);
+ 
++    useEffect(() => {
++        const alVencerSesion = () => setUsuario(null);
++        window.addEventListener(EVENTO_SESION_VENCIDA, alVencerSesion);
++        return () => window.removeEventListener(EVENTO_SESION_VENCIDA, alVencerSesion);
++    }, []);
++
+     const iniciarSesion = useCallback(async (correo, password) => {
+         const datos = await authApi.iniciarSesion(correo, password);
+         setUsuario(datos.usuario);
+diff --git a/apps/web/src/services/api.js b/apps/web/src/services/api.js
+index b447a36..47f1341 100644
+--- a/apps/web/src/services/api.js
++++ b/apps/web/src/services/api.js
+@@ -1,3 +1,6 @@
++// Evento que se emite cuando el servidor responde 401 con una sesión que ya estaba iniciada
++export const EVENTO_SESION_VENCIDA = 'sesion-vencida';
++
+ export async function apiFetch(path, options = {}) {
+     // Con FormData (subida de archivos) el navegador pone solo el Content-Type
+     const esArchivo = options.body instanceof FormData;
+@@ -15,6 +18,11 @@ export async function apiFetch(path, options = {}) {
+     const data = await response.json().catch(() => null);
+ 
+     if (!response.ok) {
++        // El login (clave incorrecta) y la comprobación inicial de sesión también devuelven 401
++        // y no significan "sesión vencida": solo avisamos en el resto de las rutas.
++        if (response.status === 401 && path !== '/auth/login' && path !== '/auth/me') {
++            window.dispatchEvent(new Event(EVENTO_SESION_VENCIDA));
++        }
+         const error = new Error(data?.error?.message || 'Error de conexión con el servidor');
+         error.codigo = data?.error?.code;
+         throw error;
