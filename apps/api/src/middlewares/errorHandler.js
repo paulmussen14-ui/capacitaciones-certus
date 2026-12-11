@@ -21,6 +21,25 @@ export function errorHandler(err, req, res, next) {
         });
     }
 
+    if (err?.type === "entity.too.large") {
+        return res.status(413).json({
+        error: {
+            code: "PAYLOAD_TOO_LARGE",
+            message: "La petición es demasiado grande",
+        },
+        });
+    }
+
+    // Otros fallos de lectura de la petición (codificación no soportada, etc.)
+    if (err?.expose === true && err.status >= 400 && err.status < 500) {
+        return res.status(err.status).json({
+        error: {
+            code: "BAD_REQUEST",
+            message: "No se pudo procesar la petición",
+        },
+        });
+    }
+
     const isKnown = err instanceof AppError;
     const statusCode = isKnown ? err.statusCode : 500;
 
