@@ -79,6 +79,8 @@ export default function DocenteCard({
                 )}
             </>
             )}
+            {u.estado_registro !== 'pendiente' && (
+            <>
             <Button variant="secondary" size="sm" aria-label={`Editar a ${nombre}`} onClick={() => onEditar(u)}>
             Editar
             </Button>
@@ -103,6 +105,8 @@ export default function DocenteCard({
             >
                 Activar
             </Button>
+            )}
+            </>
             )}
         </footer>
         </article>
