@@ -8,6 +8,7 @@ import Asignar from "./pages/Asignar/Asignar";
 import Capacitaciones from "./pages/Capacitaciones/Capacitaciones";
 import Docentes from "./pages/Docentes/Docentes";
 import Contenido from "./pages/Contenido/Contenido";
+import Curso from "./pages/Curso/Curso";
 import Login from "./pages/Login/Login";
 import Registro from "./pages/Registro/Registro";
 import Metricas from "./pages/Metricas/Metricas";
@@ -25,6 +26,7 @@ export default function App() {
       <Route element={<ProtectedRoute roles={["docente"]} />}>
         <Route element={<DocenteLayout />}>
           <Route path="/docente" element={<MisCapacitaciones />} />
+          <Route path="/docente/curso/:inscripcionId" element={<Curso />} />
           <Route path="/docente/constancias" element={<MisConstancias />} />
         </Route>
       </Route>

@@ -24,12 +24,3 @@ export async function listarMisInscripciones() {
     const datos = await apiFetch('/inscripciones/mias');
     return datos.inscripciones;
 }
-
-// Docente: actualiza el progreso de una de sus inscripciones
-export async function actualizarProgreso(id, progreso) {
-    const datos = await apiFetch(`/inscripciones/${id}/progreso`, {
-        method: 'PATCH',
-        body: JSON.stringify({ progreso }),
-    });
-    return datos.inscripcion;
-}

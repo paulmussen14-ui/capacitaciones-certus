@@ -1,14 +1,13 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import Alert from '../../components/Alert/Alert';
 import Button from '../../components/Button/Button';
-import Modal from '../../components/Modal/Modal';
 import Spinner from '../../components/Spinner/Spinner';
 import { useLista } from '../../hooks/useLista';
 import { useToast } from '../../hooks/useToast';
 import { descargarConstancia } from '../../services/constancias';
-import { actualizarProgreso, listarMisInscripciones } from '../../services/inscripciones';
+import { listarMisInscripciones } from '../../services/inscripciones';
 import InscripcionCard from './InscripcionCard';
-import ProgresoForm from './ProgresoForm';
 import ResumenDocente from './ResumenDocente';
 // Reutiliza la rejilla y las tarjetas del catálogo
 import '../Capacitaciones/Capacitaciones.css';
@@ -23,10 +22,10 @@ const FILTROS = [
 
 export default function MisCapacitaciones() {
     const toast = useToast();
+    const navigate = useNavigate();
     const { filas, cargando, error, recargar } = useLista(listarMisInscripciones);
 
     const [filtro, setFiltro] = useState('todas');
-    const [editando, setEditando] = useState(null);
 
     const totales = {
         todas: filas.length,
@@ -36,16 +35,7 @@ export default function MisCapacitaciones() {
     };
     const visibles = filas.filter((fila) => filtro === 'todas' || fila.estado === filtro);
 
-    async function guardar(progreso) {
-        const actualizada = await actualizarProgreso(editando.id, progreso);
-        toast.exito(
-            actualizada.estado === 'completada'
-                ? '¡Capacitación completada! Se emitió tu constancia.'
-                : 'Progreso actualizado.',
-        );
-        setEditando(null);
-        recargar();
-    }
+    const abrir = (inscripcion) => navigate(`/docente/curso/${inscripcion.id}`);
 
     async function descargar(inscripcion) {
         try {
@@ -67,14 +57,14 @@ export default function MisCapacitaciones() {
                 <div>
                     <h1>Mis capacitaciones</h1>
                     <p className="page-header__sub">
-                        Revisa tus capacitaciones asignadas y actualiza tu avance.
+                        Lee las lecciones y aprueba los cuestionarios; tu avance se calcula solo.
                     </p>
                 </div>
             </div>
 
             {!error && filas.length > 0 && (
                 <>
-                    <ResumenDocente inscripciones={filas} onActualizar={setEditando} />
+                    <ResumenDocente inscripciones={filas} onAbrir={abrir} />
                     <h2 className="resumen__subtitulo">Todas tus capacitaciones</h2>
                 </>
             )}
@@ -116,26 +106,12 @@ export default function MisCapacitaciones() {
                         <InscripcionCard
                             key={fila.id}
                             inscripcion={fila}
-                            onActualizar={setEditando}
+                            onAbrir={abrir}
                             onDescargar={descargar}
                         />
                     ))}
                 </div>
             )}
-
-            <Modal
-                abierto={editando !== null}
-                titulo="Actualizar progreso"
-                onCerrar={() => setEditando(null)}
-            >
-                {editando && (
-                    <ProgresoForm
-                        inscripcion={editando}
-                        onGuardar={guardar}
-                        onCancelar={() => setEditando(null)}
-                    />
-                )}
-            </Modal>
         </>
     );
 }
