@@ -21,7 +21,24 @@ const limitarLogin = rateLimit({
     },
 });
 
+// El registro es público: se limita por IP para que nadie llene la lista de solicitudes
+const limitarRegistro = rateLimit({
+    windowMs: 60 * 60 * 1000,
+    limit: 10,
+    standardHeaders: true,
+    legacyHeaders: false,
+    handler: (req, res) => {
+        res.status(429).json({
+        error: {
+            code: "TOO_MANY_REQUESTS",
+            message: "Demasiadas solicitudes de registro desde esta conexión. Intenta más tarde.",
+        },
+        });
+    },
+});
+
 router.post("/login", limitarLogin, authController.login);
+router.post("/registro", limitarRegistro, authController.registro);
 router.post("/logout", authController.logout);
 router.get("/me", requireAuth, authController.me);
 

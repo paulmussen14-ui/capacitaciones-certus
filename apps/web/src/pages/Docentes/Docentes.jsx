@@ -13,6 +13,7 @@ import {
     cambiarEstadoUsuario,
     crearUsuario,
     listarUsuarios,
+    resolverRegistro,
     quitarFotoUsuario,
     subirFotoUsuario,
 } from '../../services/usuarios';
@@ -26,6 +27,7 @@ const NUEVO = 'nuevo';
 
 const FILTROS = [
     { valor: 'todos', texto: 'Todos' },
+    { valor: 'pendientes', texto: 'Por aprobar' },
     { valor: 'docentes', texto: 'Docentes' },
     { valor: 'administradores', texto: 'Administradores' },
     { valor: 'inactivos', texto: 'Inactivos' },
@@ -81,12 +83,26 @@ export default function Docentes() {
         }
     }
 
+    async function resolver(usuario, estado) {
+        setProcesando(true);
+        try {
+            await resolverRegistro(usuario.id, estado);
+            toast.exito(estado === 'aprobado' ? 'Solicitud aprobada. Ya puede iniciar sesión.' : 'Solicitud rechazada.');
+            recargar();
+        } catch (err) {
+            toast.error(err.message);
+        } finally {
+            setProcesando(false);
+        }
+    }
+
     const nombreCompleto = (usuario) => `${usuario.apellidos}, ${usuario.nombres}`;
 
     const coincide = {
         todos: () => true,
         docentes: (u) => u.rol === 'docente',
         administradores: (u) => u.rol === 'administrador',
+        pendientes: (u) => u.estado_registro === 'pendiente',
         inactivos: (u) => !u.activo,
     };
     const totales = Object.fromEntries(
@@ -169,6 +185,7 @@ export default function Docentes() {
                 onEditar={setEditando}
                 onActivar={(u) => cambiarEstado(u, true)}
                 onDesactivar={setADesactivar}
+                onResolver={resolver}
                 />
             ))}
             </div>

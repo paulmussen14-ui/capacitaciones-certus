@@ -103,6 +103,50 @@ export async function crear(datos) {
     }
 }
 
+// Auto-registro (público). Siempre crea un docente 'pendiente'; el administrador decide después.
+// Si el correo ya existe no se crea nada, pero la respuesta es la misma: así nadie puede usar
+// este formulario para averiguar qué correos están registrados.
+export async function registrarDocente(datos) {
+    const d = datos ?? {};
+
+    const docente = {
+        nombres: textoObligatorio(d.nombres, "Los nombres", 100),
+        apellidos: textoObligatorio(d.apellidos, "Los apellidos", 100),
+        correo: validarCorreo(d.correo),
+        sede: textoOpcional(d.sede, "La sede", 100),
+        programa: textoOpcional(d.programa, "El programa", 100),
+    };
+    const password = validarPassword(d.password);
+
+    // El hash se calcula siempre, exista o no el correo, para que la demora sea la misma
+    const passwordHash = await bcrypt.hash(password, 10);
+    await usuariosRepository.registrarDocente({ ...docente, passwordHash });
+}
+
+const RESOLUCIONES = ["aprobado", "rechazado"];
+
+// Aprobar o rechazar una solicitud de registro. Una cuenta ya aprobada se bloquea desactivándola.
+export async function resolverRegistro(id, datos) {
+    const estado = datos?.estado;
+    if (!RESOLUCIONES.includes(estado)) {
+        throw new ValidationError("El estado debe ser aprobado o rechazado");
+    }
+
+    const existente = await usuariosRepository.buscarPorId(id);
+    if (!existente) throw new NotFoundError("Usuario no encontrado");
+
+    if (existente.estado_registro === "aprobado") {
+        throw new ConflictError(
+        "Esta cuenta ya está aprobada. Para impedir su acceso, desactívala.",
+        );
+    }
+    if (existente.estado_registro === estado) {
+        throw new ConflictError("Esta solicitud ya estaba rechazada");
+    }
+
+    return usuariosRepository.cambiarEstadoRegistro(id, estado);
+}
+
 export async function actualizar(id, datos, usuarioActual) {
     const existente = await usuariosRepository.buscarPorId(id);
     if (!existente) throw new NotFoundError("Usuario no encontrado");
