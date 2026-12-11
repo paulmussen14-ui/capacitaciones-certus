@@ -7,6 +7,7 @@ import AdminInicio from "./pages/AdminInicio/AdminInicio";
 import Asignar from "./pages/Asignar/Asignar";
 import Capacitaciones from "./pages/Capacitaciones/Capacitaciones";
 import Docentes from "./pages/Docentes/Docentes";
+import Contenido from "./pages/Contenido/Contenido";
 import Login from "./pages/Login/Login";
 import Registro from "./pages/Registro/Registro";
 import Metricas from "./pages/Metricas/Metricas";
@@ -36,6 +37,7 @@ export default function App() {
         <Route element={<AdminLayout />}>
           <Route path="/admin" element={<AdminInicio />} />
           <Route path="/admin/capacitaciones" element={<Capacitaciones />} />
+          <Route path="/admin/capacitaciones/:id/contenido" element={<Contenido />} />
           <Route path="/admin/docentes" element={<Docentes />} />
           <Route path="/admin/asignar" element={<Asignar />} />
           <Route path="/admin/reportes" element={<Reportes />} />

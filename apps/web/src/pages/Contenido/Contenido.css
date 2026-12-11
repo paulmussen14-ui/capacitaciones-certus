@@ -1,0 +1,48 @@
+.modulo-form h3 {
+    margin: var(--space-3) 0 var(--space-1);
+}
+
+.modulo-form__bloque {
+    margin: 0 0 var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+}
+
+.modulo-form__opcion,
+.modulo-form__fila {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin-bottom: var(--space-1);
+}
+
+.modulo-form__opcion .field__control {
+    flex: 1;
+}
+
+.modulo-lista {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-2);
+}
+
+.modulo-item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    padding: var(--space-3);
+    background: var(--color-surface);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+}
+
+.modulo-item__acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+}
