@@ -36,4 +36,4 @@ Node.js LTS, Git y Docker Desktop.
 
 ## Integrantes
 
-(Agrega aquí los nombres del equipo)
+- Jean Paul Moncada Nateros, desarrollo full-stack, DevOps y documentación ([@paulmussen14-ui](https://github.com/paulmussen14-ui))
