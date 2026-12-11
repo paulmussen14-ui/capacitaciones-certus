@@ -64,6 +64,14 @@ erDiagram
 | `capacitaciones` | Catálogo de capacitaciones con duración, instructor, sede, programa y fechas.                                                |
 | `inscripciones`  | Qué docente tiene asignada qué capacitación, con su estado (`pendiente`, `en_curso`, `completada`) y su progreso de 0 a 100. |
 | `constancias`    | Una constancia por inscripción completada, con un código único para verificarla.                                             |
+| `modulos`        | Módulos ordenados de una capacitación (su contenido).                                                                        |
+| `lecciones`      | Lecciones de texto de cada módulo.                                                                                           |
+| `preguntas`      | Preguntas de opción múltiple del cuestionario de un módulo.                                                                  |
+| `opciones`       | Opciones de cada pregunta; exactamente una es correcta.                                                                      |
+| `progreso_leccion` | Qué lecciones leyó cada inscripción (clave `inscripcion_id + leccion_id`).                                                 |
+| `intentos_cuestionario` | Cada intento de un docente en un cuestionario: nota 0–100, si aprobó y sus respuestas.                                |
+
+`usuarios.estado_registro` (`pendiente`, `aprobado`, `rechazado`) indica si la cuenta fue aprobada por un administrador cuando el docente se registró solo.
 
 ## Reglas que protege la base de datos
 
@@ -75,6 +83,14 @@ erDiagram
 | `UNIQUE (usuario_id, capacitacion_id)` | No se asigna dos veces la misma capacitación al mismo docente. |
 | `constancias.inscripcion_id UNIQUE`    | La constancia se genera una sola vez por inscripción.          |
 | `usuarios.activo`                      | Los usuarios se desactivan, no se eliminan.                    |
+| `CHECK (estado_registro IN ...)`       | Una cuenta está pendiente, aprobada o rechazada.               |
+| `uq_opciones_una_correcta` (parcial)   | Cada pregunta tiene una sola opción correcta.                  |
+| `uq_intentos_un_aprobado` (parcial)    | Un cuestionario aprobado no se vuelve a responder.             |
+| `ON DELETE CASCADE` en el contenido    | Al borrar un módulo se borran sus lecciones, preguntas y avance. |
+
+## Progreso automático
+
+El progreso ya no se escribe a mano. Una capacitación con contenido tiene `unidades = lecciones + módulos con cuestionario`; el docente suma una unidad por cada lección leída y por cada cuestionario aprobado (nota mínima 80). `progreso = 100 · hechas / unidades` (100 solo si están todas, entre 1 y 99 si hay avance). Al llegar a 100 la inscripción pasa a `completada` y se emite la constancia en la misma transacción.
 
 ## Recrear la base en 2 comandos
 
