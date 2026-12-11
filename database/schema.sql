@@ -1,23 +1,32 @@
 -- Esquema de la base de datos: Capacitación Docente (CERTUS)
 -- ATENCIÓN: los DROP borran los datos. Solo para desarrollo.
 
+DROP TABLE IF EXISTS intentos_cuestionario;
+DROP TABLE IF EXISTS progreso_leccion;
+DROP TABLE IF EXISTS opciones;
+DROP TABLE IF EXISTS preguntas;
+DROP TABLE IF EXISTS lecciones;
+DROP TABLE IF EXISTS modulos;
 DROP TABLE IF EXISTS constancias;
 DROP TABLE IF EXISTS inscripciones;
 DROP TABLE IF EXISTS capacitaciones;
 DROP TABLE IF EXISTS usuarios;
 
 CREATE TABLE usuarios (
-  id            SERIAL PRIMARY KEY,
-  nombres       VARCHAR(100) NOT NULL,
-  apellidos     VARCHAR(100) NOT NULL,
-  correo        VARCHAR(150) NOT NULL UNIQUE,
-  password_hash VARCHAR(255) NOT NULL,
-  rol           VARCHAR(20)  NOT NULL CHECK (rol IN ('docente', 'administrador')),
-  sede          VARCHAR(100),
-  programa      VARCHAR(100),
-  foto_url      VARCHAR(255),
-  activo        BOOLEAN NOT NULL DEFAULT TRUE,
-  creado_en     TIMESTAMP NOT NULL DEFAULT NOW()
+  id              SERIAL PRIMARY KEY,
+  nombres         VARCHAR(100) NOT NULL,
+  apellidos       VARCHAR(100) NOT NULL,
+  correo          VARCHAR(150) NOT NULL UNIQUE,
+  password_hash   VARCHAR(255) NOT NULL,
+  rol             VARCHAR(20)  NOT NULL CHECK (rol IN ('docente', 'administrador')),
+  sede            VARCHAR(100),
+  programa        VARCHAR(100),
+  foto_url        VARCHAR(255),
+  activo          BOOLEAN NOT NULL DEFAULT TRUE,
+  -- Las cuentas que crea el administrador nacen 'aprobado'; las que se registran solas, 'pendiente'
+  estado_registro VARCHAR(20) NOT NULL DEFAULT 'aprobado'
+                  CHECK (estado_registro IN ('pendiente', 'aprobado', 'rechazado')),
+  creado_en       TIMESTAMP NOT NULL DEFAULT NOW()
 );
 
 CREATE TABLE capacitaciones (
@@ -57,5 +66,68 @@ CREATE TABLE constancias (
   emitida_en     TIMESTAMP NOT NULL DEFAULT NOW()
 );
 
+-- Contenido del curso: capacitación -> módulos -> lecciones y cuestionario (preguntas con opciones)
+CREATE TABLE modulos (
+  id              SERIAL PRIMARY KEY,
+  capacitacion_id INTEGER NOT NULL REFERENCES capacitaciones(id) ON DELETE CASCADE,
+  orden           INTEGER NOT NULL CHECK (orden > 0),
+  titulo          VARCHAR(200) NOT NULL,
+  creado_en       TIMESTAMP NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE lecciones (
+  id        SERIAL PRIMARY KEY,
+  modulo_id INTEGER NOT NULL REFERENCES modulos(id) ON DELETE CASCADE,
+  orden     INTEGER NOT NULL CHECK (orden > 0),
+  titulo    VARCHAR(200) NOT NULL,
+  contenido TEXT NOT NULL
+);
+
+CREATE TABLE preguntas (
+  id        SERIAL PRIMARY KEY,
+  modulo_id INTEGER NOT NULL REFERENCES modulos(id) ON DELETE CASCADE,
+  orden     INTEGER NOT NULL CHECK (orden > 0),
+  enunciado VARCHAR(500) NOT NULL
+);
+
+CREATE TABLE opciones (
+  id          SERIAL PRIMARY KEY,
+  pregunta_id INTEGER NOT NULL REFERENCES preguntas(id) ON DELETE CASCADE,
+  orden       INTEGER NOT NULL CHECK (orden > 0),
+  texto       VARCHAR(300) NOT NULL,
+  es_correcta BOOLEAN NOT NULL DEFAULT FALSE
+);
+
+-- Qué lecciones leyó cada docente en cada inscripción
+CREATE TABLE progreso_leccion (
+  inscripcion_id INTEGER NOT NULL REFERENCES inscripciones(id) ON DELETE CASCADE,
+  leccion_id     INTEGER NOT NULL REFERENCES lecciones(id) ON DELETE CASCADE,
+  leida_en       TIMESTAMP NOT NULL DEFAULT NOW(),
+  PRIMARY KEY (inscripcion_id, leccion_id)
+);
+
+-- Cada vez que el docente envía un cuestionario queda un intento con su nota
+CREATE TABLE intentos_cuestionario (
+  id             SERIAL PRIMARY KEY,
+  inscripcion_id INTEGER NOT NULL REFERENCES inscripciones(id) ON DELETE CASCADE,
+  modulo_id      INTEGER NOT NULL REFERENCES modulos(id) ON DELETE CASCADE,
+  aciertos       INTEGER NOT NULL CHECK (aciertos >= 0),
+  total          INTEGER NOT NULL CHECK (total > 0),
+  nota           INTEGER NOT NULL CHECK (nota BETWEEN 0 AND 100),
+  aprobado       BOOLEAN NOT NULL,
+  respuestas     JSONB NOT NULL,
+  creado_en      TIMESTAMP NOT NULL DEFAULT NOW()
+);
+
 CREATE INDEX idx_inscripciones_usuario ON inscripciones(usuario_id);
 CREATE INDEX idx_inscripciones_capacitacion ON inscripciones(capacitacion_id);
+CREATE INDEX idx_modulos_capacitacion ON modulos(capacitacion_id);
+CREATE INDEX idx_lecciones_modulo ON lecciones(modulo_id);
+CREATE INDEX idx_preguntas_modulo ON preguntas(modulo_id);
+CREATE INDEX idx_opciones_pregunta ON opciones(pregunta_id);
+CREATE INDEX idx_intentos_inscripcion_modulo ON intentos_cuestionario(inscripcion_id, modulo_id);
+
+-- Cada pregunta tiene como máximo una opción correcta
+CREATE UNIQUE INDEX uq_opciones_una_correcta ON opciones(pregunta_id) WHERE es_correcta;
+-- Un módulo solo se aprueba una vez por inscripción
+CREATE UNIQUE INDEX uq_intentos_un_aprobado ON intentos_cuestionario(inscripcion_id, modulo_id) WHERE aprobado;
