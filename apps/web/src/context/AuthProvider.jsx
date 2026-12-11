@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { AuthContext } from "./AuthContext";
 import * as authApi from "../services/auth";
+import { EVENTO_SESION_VENCIDA } from "../services/api";
 
 export default function AuthProvider({ children }) {
     const [usuario, setUsuario] = useState(null);
@@ -24,6 +25,12 @@ export default function AuthProvider({ children }) {
         return () => {
         vigente = false;
         };
+    }, []);
+
+    useEffect(() => {
+        const alVencerSesion = () => setUsuario(null);
+        window.addEventListener(EVENTO_SESION_VENCIDA, alVencerSesion);
+        return () => window.removeEventListener(EVENTO_SESION_VENCIDA, alVencerSesion);
     }, []);
 
     const iniciarSesion = useCallback(async (correo, password) => {

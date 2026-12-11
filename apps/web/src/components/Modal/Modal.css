@@ -51,3 +51,10 @@
 .modal__cerrar:focus-visible {
     outline: 2px solid var(--color-primary);
 }
+
+@media (pointer: coarse) {
+    .modal__cerrar {
+        width: 2.75rem;
+        height: 2.75rem;
+    }
+}
