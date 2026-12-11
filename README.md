@@ -42,6 +42,14 @@ Notas del modo completo:
 - **`NODE_ENV` en Docker local:** `API_NODE_ENV=development` por defecto, para que la cookie de sesión funcione por `http://localhost` (con `production` la cookie es `Secure` y Safari no la acepta por http; Chrome y Firefox sí). Para un servidor real con HTTPS pon `API_NODE_ENV=production` y secretos reales: la API se niega a arrancar si `SESSION_SECRET` o `POSTGRES_PASSWORD` empiezan por `cambia_`.
 - **`TRUST_PROXY`:** con Nginx delante, la API necesita saber que hay 1 proxy para ver la IP real del visitante; así el límite de intentos de login cuenta por IP real y no por la del contenedor. Con `npm run dev` déjala sin definir.
 
+## Contenido de las capacitaciones y registro de docentes
+
+- **Contenido:** el administrador entra a *Capacitaciones → Contenido* y arma módulos con lecciones y un cuestionario de opción múltiple. El docente lee cada lección, la marca como leída y aprueba el cuestionario con **80 o más**; su progreso se calcula solo y al llegar a 100 % se emite la constancia. Ya no hay progreso manual.
+- **Registro:** un docente puede pedir su cuenta en `/registro` (correo institucional). Queda *por aprobar* y no puede ingresar hasta que el administrador la apruebe en *Docentes → Por aprobar*.
+- **Si ya tenías la base creada** (volumen con datos), aplica la migración **antes** de usar esta versión:
+  `docker compose cp database/migrations/002_contenido_cursos.sql db:/tmp/002.sql` y luego `docker compose exec db sh -c 'psql -U $POSTGRES_USER -d $POSTGRES_DB -v ON_ERROR_STOP=1 -f /tmp/002.sql'`. Es repetible y no borra datos.
+- Los datos de demostración (`seed-demo.sql`) incluyen contenido para «Seguridad de la información».
+
 ## Copias de seguridad
 
 Guarda las copias **fuera del repositorio** (`backup*.sql` está en `.gitignore`). En PowerShell **no uses `>`**: Windows PowerShell 5 guarda en UTF-16 y corrompe el volcado. Haz el volcado dentro del contenedor y cópialo:

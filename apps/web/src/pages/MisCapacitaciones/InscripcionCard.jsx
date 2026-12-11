@@ -6,7 +6,7 @@ import { formatearFecha } from '../../utils/formato';
 import { describirPlazo, diasHasta } from '../../utils/plazos';
 import { Portada } from '../Capacitaciones/CapacitacionCard';
 
-export default function InscripcionCard({ inscripcion, onActualizar, onDescargar }) {
+export default function InscripcionCard({ inscripcion, onAbrir, onDescargar }) {
     const i = inscripcion;
     const estado = ESTADOS[i.estado];
     const completada = i.estado === 'completada';
@@ -58,10 +58,12 @@ export default function InscripcionCard({ inscripcion, onActualizar, onDescargar
                     ) : (
                         <span className="insc-nota">Capacitación completada</span>
                     )
-                ) : (
-                    <Button size="sm" aria-label={`Actualizar progreso de ${i.titulo}`} onClick={() => onActualizar(i)}>
-                        Actualizar progreso
+                ) : i.tiene_contenido ? (
+                    <Button size="sm" aria-label={`Abrir ${i.titulo}`} onClick={() => onAbrir(i)}>
+                        {i.progreso > 0 ? 'Continuar' : 'Empezar'}
                     </Button>
+                ) : (
+                    <span className="insc-nota">Contenido en preparación</span>
                 )}
             </footer>
         </article>

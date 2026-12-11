@@ -15,3 +15,11 @@ export function cerrarSesion() {
 export function obtenerSesion() {
     return apiFetch("/auth/me");
 }
+
+// Público: solicitud de cuenta de docente (queda pendiente hasta que un administrador la apruebe)
+export function registrarDocente(datos) {
+    return apiFetch("/auth/registro", {
+        method: "POST",
+        body: JSON.stringify(datos),
+    });
+}

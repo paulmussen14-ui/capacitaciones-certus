@@ -9,6 +9,7 @@ import metricasRoutes from "./metricas.routes.js";
 import inscripcionesRoutes from "./inscripciones.routes.js";
 import constanciasRoutes from "./constancias.routes.js";
 import reportesRoutes from "./reportes.routes.js";
+import modulosRoutes from "./modulos.routes.js";
 
 const router = Router();
 
@@ -20,6 +21,7 @@ router.use("/metricas", metricasRoutes);
 router.use("/inscripciones", inscripcionesRoutes);
 router.use("/constancias", constanciasRoutes);
 router.use("/reportes", reportesRoutes);
+router.use("/modulos", modulosRoutes);
 
 router.get("/admin/ping", requireAuth, requireRole("administrador"), (req, res) => {
     res.json({ ok: true, rol: req.user.rol });

@@ -14,6 +14,7 @@ router.get("/:id/capacitaciones", usuariosController.capacitaciones);
 router.post("/", usuariosController.crear);
 router.put("/:id", usuariosController.actualizar);
 router.patch("/:id/estado", usuariosController.cambiarEstado);
+router.patch("/:id/registro", usuariosController.resolverRegistro);
 router.post("/:id/foto", subirImagen, usuariosController.subirFoto);
 router.delete("/:id/foto", usuariosController.quitarFoto);
 

@@ -1,5 +1,6 @@
 import { env } from "../config/env.js";
 import * as authService from "../services/auth.service.js";
+import * as usuariosService from "../services/usuarios.service.js";
 
 
 const opcionesCookie = {
@@ -21,6 +22,12 @@ export async function login(req, res) {
         maxAge: env.session.hours * 60 * 60 * 1000,
     });
     res.json({ usuario });
+}
+
+// Público: crea una solicitud de docente 'pendiente'. La respuesta es siempre la misma.
+export async function registro(req, res) {
+    await usuariosService.registrarDocente(req.body);
+    res.status(201).json({ ok: true });
 }
 
 export function logout(req, res) {

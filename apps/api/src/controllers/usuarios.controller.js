@@ -34,6 +34,14 @@ export async function cambiarEstado(req, res) {
     res.json({ usuario });
 }
 
+export async function resolverRegistro(req, res) {
+    const usuario = await usuariosService.resolverRegistro(
+        idDesdeParametro(req.params.id),
+        req.body,
+    );
+    res.json({ usuario });
+}
+
 export async function subirFoto(req, res) {
     const usuario = await usuariosService.subirFoto(
         idDesdeParametro(req.params.id),

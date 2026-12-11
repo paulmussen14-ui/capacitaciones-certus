@@ -1458,6 +1458,25 @@ docker compose exec -T db pg_dump -U capacitaciones capacitaciones_db > backup.s
 
 ---
 
+# ETAPA 8.5: Contenido de cursos y registro de docentes
+
+Cambio aparte, en una sola rama y un solo PR (`feature/contenido-cursos`), antes de la etapa 9.
+
+### 8.5.1 Qué cambia
+
+- El progreso deja de ser manual: se calcula leyendo lecciones y aprobando cuestionarios (nota mínima 80, reintentos ilimitados, sin repetir uno aprobado).
+- El administrador crea, edita, ordena y elimina módulos desde *Capacitaciones → Contenido*.
+- Los docentes se registran en `/registro`; el administrador aprueba o rechaza en *Docentes → Por aprobar*.
+
+### 8.5.2 Pasos y cierre
+
+- [ ] Aplica `database/migrations/002_contenido_cursos.sql` a tu base existente.
+- [ ] Prueba: registro → login bloqueado (pendiente) → aprobar → login → leer → cuestionario reprobado y aprobado → constancia.
+- [ ] `npm run lint` y `npm run build` en `apps/web`; CI en verde.
+- [ ] Un solo PR a `develop` con commits separados: base de datos, registro, contenido, curso del docente y documentación.
+
+---
+
 # ETAPA 9: Documentación, informe final y exposición
 
 **Objetivo:** cerrar bien la evaluación final (semana 8, 50 % de la nota).

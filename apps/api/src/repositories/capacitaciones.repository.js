@@ -6,7 +6,9 @@ const COLUMNAS = `id, titulo, descripcion, duracion_horas, instructor, sede, pro
     to_char(fecha_fin, 'YYYY-MM-DD') AS fecha_fin,
     imagen_url, activa, creado_en,
     (SELECT COUNT(*)::int FROM inscripciones i
-        WHERE i.capacitacion_id = capacitaciones.id) AS inscritos`;
+        WHERE i.capacitacion_id = capacitaciones.id) AS inscritos,
+    (SELECT COUNT(*)::int FROM modulos m
+        WHERE m.capacitacion_id = capacitaciones.id) AS modulos`;
 
 export async function listar(busqueda = "") {
     const patron = busqueda ? `%${escaparLike(busqueda)}%` : null;

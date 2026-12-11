@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Navigate, useLocation } from "react-router-dom";
+import { Link, Navigate, useLocation } from "react-router-dom";
 import Logo from "../../components/Logo/Logo";
 import Button from "../../components/Button/Button";
 import { useAuth } from "../../hooks/useAuth";
@@ -93,6 +93,9 @@ export default function Login() {
                 {enviando ? "Ingresando..." : "Ingresar"}
                 </Button>
             </form>
+            <p className="text-muted">
+                ¿Eres docente y aún no tienes cuenta? <Link to="/registro">Solicita tu acceso</Link>
+            </p>
             </div>
         </section>
         </main>

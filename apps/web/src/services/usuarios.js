@@ -50,3 +50,12 @@ export async function listarCapacitacionesDeUsuario(id) {
     const datos = await apiFetch(`/usuarios/${id}/capacitaciones`);
     return datos.capacitaciones;
 }
+
+// Administrador: aprueba o rechaza una solicitud de registro ('aprobado' | 'rechazado')
+export async function resolverRegistro(id, estado) {
+    const datos = await apiFetch(`/usuarios/${id}/registro`, {
+        method: 'PATCH',
+        body: JSON.stringify({ estado }),
+    });
+    return datos.usuario;
+}
