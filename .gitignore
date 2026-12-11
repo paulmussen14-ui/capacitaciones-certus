@@ -150,3 +150,7 @@ vite.config.ts.timestamp-*
 
 # Imágenes subidas desde la app (no se versionan)
 apps/api/uploads/
+
+# Copias de seguridad de la base (se guardan fuera del repositorio)
+backup*.sql
+backup-uploads/
