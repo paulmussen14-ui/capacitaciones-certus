@@ -1,4 +1,3 @@
-import { randomUUID } from "node:crypto";
 import {
     ConflictError,
     NotFoundError,
@@ -8,7 +7,6 @@ import * as capacitacionesRepository from "../repositories/capacitaciones.reposi
 import * as inscripcionesRepository from "../repositories/inscripciones.repository.js";
 import * as usuariosRepository from "../repositories/usuarios.repository.js";
 import {
-    enteroEnRango,
     enteroPositivo,
     fechaOpcional,
     idDesdeParametro,
@@ -20,18 +18,6 @@ const MAXIMO_DOCENTES_POR_ASIGNACION = 200;
 
 function nombreCompleto(usuario) {
     return `${usuario.nombres} ${usuario.apellidos}`;
-}
-
-// El estado sale del progreso, así nunca quedan combinaciones incoherentes
-function estadoSegunProgreso(progreso) {
-    if (progreso === 0) return "pendiente";
-    if (progreso === 100) return "completada";
-    return "en_curso";
-}
-
-// Código difícil de adivinar para la constancia (la verificación pública llega en la Etapa 5)
-function generarCodigoConstancia() {
-    return `CERT-${randomUUID().replaceAll("-", "").slice(0, 12).toUpperCase()}`;
 }
 
 function validarListaDeDocentes(valor) {
@@ -118,28 +104,4 @@ export async function asignar(datos) {
     }
 
     return { asignadas: creadas.length, omitidos };
-}
-
-export async function actualizarProgreso(id, usuario, datos) {
-    const progreso = enteroEnRango(datos?.progreso, "El progreso", 0, 100);
-
-    // El dueño se comprueba en la propia consulta: de otro docente se responde "no encontrada"
-    const { resultado, inscripcion } =
-        await inscripcionesRepository.actualizarProgreso({
-        id,
-        usuarioId: usuario.id,
-        progreso,
-        estado: estadoSegunProgreso(progreso),
-        codigoConstancia: generarCodigoConstancia(),
-        });
-
-    if (resultado === "no_encontrada") {
-        throw new NotFoundError("Inscripción no encontrada");
-    }
-    if (resultado === "ya_completada") {
-        throw new ConflictError(
-        "Esta capacitación ya está completada y su progreso no se puede modificar",
-        );
-    }
-    return inscripcion;
 }

@@ -1,4 +1,4 @@
-import { pool, query } from "../config/db.js";
+import { query } from "../config/db.js";
 
 const COLUMNAS = `i.id, i.usuario_id, i.capacitacion_id, i.estado, i.progreso,
     to_char(i.fecha_limite, 'YYYY-MM-DD') AS fecha_limite,
@@ -30,6 +30,7 @@ export async function listarDeUsuario(usuarioId) {
                 c.imagen_url,
                 to_char(c.fecha_inicio, 'YYYY-MM-DD') AS fecha_inicio,
                 to_char(c.fecha_fin, 'YYYY-MM-DD') AS fecha_fin,
+                EXISTS (SELECT 1 FROM modulos m WHERE m.capacitacion_id = c.id) AS tiene_contenido,
                 EXISTS (SELECT 1 FROM constancias k WHERE k.inscripcion_id = i.id) AS tiene_constancia,
                 (SELECT k.id FROM constancias k WHERE k.inscripcion_id = i.id) AS constancia_id
         FROM inscripciones i
@@ -51,57 +52,4 @@ export async function asignar({ capacitacionId, usuarioIds, fechaLimite = null }
         [usuarioIds, capacitacionId, fechaLimite],
     );
     return resultado.rows;
-}
-
-// Guarda el progreso y, si llega a 100 %, emite la constancia en la misma transacción:
-// o se guardan las dos cosas o no se guarda ninguna.
-export async function actualizarProgreso({ id, usuarioId, progreso, estado, codigoConstancia }) {
-    const cliente = await pool.connect();
-    try {
-        await cliente.query("BEGIN");
-
-        // FOR UPDATE bloquea la fila: dos envíos a la vez no pueden emitir dos constancias
-        const actual = await cliente.query(
-            `SELECT estado
-            FROM inscripciones
-            WHERE id = $1 AND usuario_id = $2
-            FOR UPDATE`,
-            [id, usuarioId],
-        );
-        if (!actual.rows[0]) {
-            await cliente.query("ROLLBACK");
-            return { resultado: "no_encontrada" };
-        }
-        if (actual.rows[0].estado === "completada") {
-            await cliente.query("ROLLBACK");
-            return { resultado: "ya_completada" };
-        }
-
-        const actualizada = await cliente.query(
-            `UPDATE inscripciones i
-                SET progreso = $2,
-                    estado = $3::text,
-                    completada_en = CASE WHEN $3::text = 'completada' THEN NOW() ELSE NULL END,
-                    actualizado_en = NOW()
-            WHERE i.id = $1
-            RETURNING ${COLUMNAS}`,
-            [id, progreso, estado],
-        );
-
-        if (estado === "completada") {
-            await cliente.query(
-                `INSERT INTO constancias (inscripcion_id, codigo)
-                VALUES ($1, $2)`,
-                [id, codigoConstancia],
-            );
-        }
-
-        await cliente.query("COMMIT");
-        return { resultado: "ok", inscripcion: actualizada.rows[0] };
-    } catch (error) {
-        await cliente.query("ROLLBACK");
-        throw error;
-    } finally {
-        cliente.release();
-    }
 }

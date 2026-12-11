@@ -56,6 +56,18 @@ export async function iniciarSesion({ correo, password }) {
         throw new UnauthorizedError("Credenciales inválidas");
     }
 
+    // Solo se avisa del estado de la solicitud a quien ya acertó la contraseña
+    if (usuario.estado_registro === "pendiente") {
+        throw new ForbiddenError(
+        "Tu cuenta está pendiente de aprobación. Podrás ingresar cuando el administrador la apruebe.",
+        );
+    }
+    if (usuario.estado_registro === "rechazado") {
+        throw new ForbiddenError(
+        "Tu solicitud de registro no fue aprobada. Comunícate con el administrador.",
+        );
+    }
+
     const token = jwt.sign({ rol: usuario.rol }, env.session.secret, {
         algorithm: "HS256",
         subject: String(usuario.id),
@@ -74,7 +86,7 @@ export async function usuarioDesdeToken(token) {
     }
 
     const usuario = await usuariosRepository.buscarPorId(Number(payload.sub));
-        if (!usuario || !usuario.activo) {
+        if (!usuario || !usuario.activo || usuario.estado_registro !== "aprobado") {
             throw new UnauthorizedError("Sesión inválida o vencida");
         }
         return usuario;

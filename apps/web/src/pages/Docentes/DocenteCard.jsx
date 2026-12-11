@@ -10,6 +10,7 @@ export default function DocenteCard({
     onEditar,
     onActivar,
     onDesactivar,
+    onResolver,
 }) {
     const u = usuario;
     const nombre = `${u.nombres} ${u.apellidos}`;
@@ -33,6 +34,8 @@ export default function DocenteCard({
 
             <span className="doc-card__insignias">
             {esDocente ? <Badge tono="neutral">Docente</Badge> : <Badge tono="info">Administrador</Badge>}
+            {u.estado_registro === 'pendiente' && <Badge tono="warning">Por aprobar</Badge>}
+            {u.estado_registro === 'rechazado' && <Badge tono="neutral">Rechazado</Badge>}
             {!u.activo && <Badge tono="warning">Inactivo</Badge>}
             </span>
 
@@ -64,6 +67,18 @@ export default function DocenteCard({
         </button>
 
         <footer className="doc-card__acciones">
+            {u.estado_registro !== 'aprobado' && (
+            <>
+                <Button size="sm" aria-label={`Aprobar a ${nombre}`} disabled={procesando} onClick={() => onResolver(u, 'aprobado')}>
+                Aprobar
+                </Button>
+                {u.estado_registro === 'pendiente' && (
+                <Button variant="danger" size="sm" aria-label={`Rechazar a ${nombre}`} disabled={procesando} onClick={() => onResolver(u, 'rechazado')}>
+                    Rechazar
+                </Button>
+                )}
+            </>
+            )}
             <Button variant="secondary" size="sm" aria-label={`Editar a ${nombre}`} onClick={() => onEditar(u)}>
             Editar
             </Button>

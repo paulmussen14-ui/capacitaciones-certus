@@ -3,7 +3,7 @@ import { ForbiddenError, NotFoundError } from "../errors/AppError.js";
 import * as constanciasRepository from "../repositories/constancias.repository.js";
 import { generarPdfConstancia } from "./constanciaPdf.js";
 
-// Mismo formato que genera inscripciones.service.js: CERT- + 12 caracteres
+// Mismo formato que genera utils/codigos.js: CERT- + 12 caracteres
 const FORMATO_CODIGO = /^CERT-[A-Z0-9]{12}$/;
 
 function nombreCompleto(fila) {

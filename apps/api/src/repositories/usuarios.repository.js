@@ -3,7 +3,7 @@ import { escaparLike } from "../utils/validacion.js";
 
 
 const COLUMNAS_PUBLICAS =
-    "id, nombres, apellidos, correo, rol, sede, programa, foto_url, activo, creado_en";
+    "id, nombres, apellidos, correo, rol, sede, programa, foto_url, activo, estado_registro, creado_en";
 
 export async function buscarPorCorreo(correo) {
     const resultado = await query(
@@ -67,6 +67,39 @@ export async function crear({
     return resultado.rows[0];
 }
 
+// Auto-registro de un docente: queda 'pendiente' hasta que el administrador lo apruebe.
+// Si el correo ya existe no se toca nada y se devuelve null (sin revelar nada al visitante).
+export async function registrarDocente({
+    nombres,
+    apellidos,
+    correo,
+    passwordHash,
+    sede = null,
+    programa = null,
+}) {
+    const resultado = await query(
+        `INSERT INTO usuarios
+            (nombres, apellidos, correo, password_hash, rol, sede, programa, estado_registro)
+        VALUES ($1, $2, $3, $4, 'docente', $5, $6, 'pendiente')
+        ON CONFLICT (correo) DO NOTHING
+        RETURNING ${COLUMNAS_PUBLICAS}`,
+        [nombres, apellidos, correo, passwordHash, sede, programa],
+    );
+    return resultado.rows[0] ?? null;
+}
+
+// El administrador resuelve una solicitud de registro (aprobar o rechazar)
+export async function cambiarEstadoRegistro(id, estadoRegistro) {
+    const resultado = await query(
+        `UPDATE usuarios
+            SET estado_registro = $2
+        WHERE id = $1
+        RETURNING ${COLUMNAS_PUBLICAS}`,
+        [id, estadoRegistro],
+    );
+    return resultado.rows[0] ?? null;
+}
+
 export async function actualizar(
     id,
     { nombres, apellidos, correo, rol, sede, programa, passwordHash = null },
@@ -115,7 +148,8 @@ export async function buscarDocentesActivosPorIds(ids) {
     const resultado = await query(
         `SELECT id, nombres, apellidos
         FROM usuarios
-        WHERE id = ANY($1::int[]) AND rol = 'docente' AND activo`,
+        WHERE id = ANY($1::int[]) AND rol = 'docente' AND activo
+            AND estado_registro = 'aprobado'`,
         [ids],
     );
     return resultado.rows;

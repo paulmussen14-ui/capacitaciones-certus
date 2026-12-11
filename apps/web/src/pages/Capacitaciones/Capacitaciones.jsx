@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import Alert from '../../components/Alert/Alert';
 import Badge from '../../components/Badge/Badge';
 import Button from '../../components/Button/Button';
@@ -33,6 +34,7 @@ const FILTROS = [
 
 export default function Capacitaciones() {
     const toast = useToast();
+    const navigate = useNavigate();
 
     const [texto, setTexto] = useState('');
     const busqueda = useDebounce(texto.trim(), 300);
@@ -169,6 +171,7 @@ export default function Capacitaciones() {
                 procesando={procesando}
                 onVer={setViendo}
                 onEditar={setEditando}
+                onContenido={(c) => navigate(`/admin/capacitaciones/${c.id}/contenido`)}
                 onActivar={(c) => cambiarEstado(c, true)}
                 onDesactivar={setADesactivar}
                 onEliminar={setAEliminar}

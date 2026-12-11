@@ -45,7 +45,7 @@ function frase(total, completadas, avance) {
     return 'Vas por muy buen camino';
 }
 
-export default function ResumenDocente({ inscripciones, onActualizar }) {
+export default function ResumenDocente({ inscripciones, onAbrir }) {
     const { usuario } = useAuth();
 
     const total = inscripciones.length;
@@ -100,13 +100,13 @@ export default function ResumenDocente({ inscripciones, onActualizar }) {
                                 <BarraProgreso valor={continuar.progreso} />
                                 <span className="insc-progreso__valor">{continuar.progreso}%</span>
                             </div>
-                            <Button
-                                size="sm"
-                                aria-label={`Actualizar progreso de ${continuar.titulo}`}
-                                onClick={() => onActualizar(continuar)}
-                            >
-                                Actualizar progreso
-                            </Button>
+                            {continuar.tiene_contenido ? (
+                                <Button size="sm" aria-label={`Abrir ${continuar.titulo}`} onClick={() => onAbrir(continuar)}>
+                                    {continuar.progreso > 0 ? 'Continuar' : 'Empezar'}
+                                </Button>
+                            ) : (
+                                <p className="text-muted">El contenido de este curso aún está en preparación.</p>
+                            )}
                         </>
                     ) : (
                         <p className="text-muted">No tienes capacitaciones por continuar. ¡Todo al día!</p>

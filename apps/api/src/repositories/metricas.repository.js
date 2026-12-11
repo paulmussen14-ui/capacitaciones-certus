@@ -3,7 +3,8 @@ import { query } from "../config/db.js";
 export async function resumen() {
     const resultado = await query(
         `SELECT
-            (SELECT COUNT(*)::int FROM usuarios WHERE rol = 'docente' AND activo) AS docentes_activos,
+            (SELECT COUNT(*)::int FROM usuarios
+                WHERE rol = 'docente' AND activo AND estado_registro = 'aprobado') AS docentes_activos,
             (SELECT COUNT(*)::int FROM capacitaciones WHERE activa) AS capacitaciones_activas,
             (SELECT COUNT(*)::int FROM inscripciones) AS asignaciones,
             (SELECT COUNT(*)::int FROM inscripciones WHERE estado = 'completada') AS completadas,

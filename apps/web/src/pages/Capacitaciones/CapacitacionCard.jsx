@@ -22,6 +22,7 @@ export default function CapacitacionCard({
     onActivar,
     onDesactivar,
     onEliminar,
+    onContenido,
 }) {
     const c = capacitacion;
 
@@ -49,12 +50,17 @@ export default function CapacitacionCard({
             {c.inscritos === 0
                 ? 'Sin docentes asignados'
                 : `${c.inscritos} ${c.inscritos === 1 ? 'docente asignado' : 'docentes asignados'}`}
+            {' · '}
+            {c.modulos === 0 ? 'sin contenido' : `${c.modulos} ${c.modulos === 1 ? 'módulo' : 'módulos'}`}
             </p>
         </div>
 
         <footer className="cap-card__acciones">
             <Button variant="ghost" size="sm" aria-label={`Ver detalle de ${c.titulo}`} onClick={() => onVer(c)}>
             Ver
+            </Button>
+            <Button variant="secondary" size="sm" aria-label={`Contenido de ${c.titulo}`} onClick={() => onContenido(c)}>
+            Contenido
             </Button>
             <Button variant="secondary" size="sm" aria-label={`Editar ${c.titulo}`} onClick={() => onEditar(c)}>
             Editar

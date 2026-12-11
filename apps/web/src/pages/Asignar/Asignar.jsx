@@ -42,7 +42,7 @@ export default function Asignar() {
     const activas = capacitaciones.filas.filter((fila) => fila.activa);
     const capacitacion = activas.find((fila) => String(fila.id) === capacitacionId) ?? null;
 
-    const docentes = usuarios.filas.filter((fila) => fila.rol === 'docente' && fila.activo);
+    const docentes = usuarios.filas.filter((fila) => fila.rol === 'docente' && fila.activo && fila.estado_registro === 'aprobado');
     const filtro = normalizar(texto.trim());
     const visibles = docentes.filter(
         (d) => !filtro || normalizar(`${d.nombres} ${d.apellidos} ${d.correo}`).includes(filtro),
