@@ -70,6 +70,17 @@ En Git Bash también sirve el comando clásico: `docker compose exec -T db pg_du
 
 Cada Pull Request y cada push a `develop`/`main` ejecuta GitHub Actions (`.github/workflows/ci.yml`) con **Node 22**: instala y audita la API; instala, pasa `lint` y compila la web; valida `docker-compose.yml` y construye las dos imágenes.
 
+## Capturas
+
+| Pantalla | Vista |
+| --- | --- |
+| Inicio de sesión | ![Login](docs/capturas/login.png) |
+| Catálogo de capacitaciones | ![Capacitaciones](docs/capturas/capacitaciones.png) |
+| Docentes | ![Docentes](docs/capturas/docentes.png) |
+| Progreso del docente | ![Progreso](docs/capturas/progreso.png) |
+| Constancia con QR | ![Constancia](docs/capturas/constancia.png) |
+| Reportes y métricas | ![Reportes](docs/capturas/reportes.png) |
+
 ## Estructura
 
 - `apps/api`: backend (Express, organizado en rutas, controladores, servicios y repositorios)
@@ -81,7 +92,7 @@ Cada Pull Request y cada push a `develop`/`main` ejecuta GitHub Actions (`.githu
 
 - Ramas: `main` (estable) → `develop` → `feature/nombre-de-la-tarea`.
 - Todo cambio entra por Pull Request.
-- Commits con prefijo: `feat:`, `fix:`, `docs:`, `chore:`.
+- Commits con prefijo: `feat:`, `fix:`, `docs:`, `chore:`, `ci:`.
 - El archivo `.env` nunca se sube.
 
 ## Integrantes
