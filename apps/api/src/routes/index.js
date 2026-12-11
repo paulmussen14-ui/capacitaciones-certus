@@ -6,6 +6,9 @@ import { requireRole } from "../middlewares/requireRole.js";
 import capacitacionesRoutes from "./capacitaciones.routes.js";
 import usuariosRoutes from "./usuarios.routes.js";
 import metricasRoutes from "./metricas.routes.js";
+import inscripcionesRoutes from "./inscripciones.routes.js";
+import constanciasRoutes from "./constancias.routes.js";
+import reportesRoutes from "./reportes.routes.js";
 
 const router = Router();
 
@@ -14,6 +17,9 @@ router.use("/auth", authRoutes);
 router.use("/capacitaciones", capacitacionesRoutes);
 router.use("/usuarios", usuariosRoutes);
 router.use("/metricas", metricasRoutes);
+router.use("/inscripciones", inscripcionesRoutes);
+router.use("/constancias", constanciasRoutes);
+router.use("/reportes", reportesRoutes);
 
 router.get("/admin/ping", requireAuth, requireRole("administrador"), (req, res) => {
     res.json({ ok: true, rol: req.user.rol });

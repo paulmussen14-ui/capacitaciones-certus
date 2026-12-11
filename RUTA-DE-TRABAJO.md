@@ -1183,7 +1183,7 @@ Vale el **50 %** de la nota. Se califica con 5 criterios de 0 a 4 puntos (20 en 
 
 ### 4.1 Preparación
 
-- [ ] Rama: `feature/asignacion-progreso`.
+- [x] Rama: `feature/asignacion-progreso`.
 
 ### 4.2 Endpoints
 
@@ -1196,23 +1196,23 @@ Vale el **50 %** de la nota. Se califica con 5 criterios de 0 a 4 puntos (20 en 
 
 ### 4.3 Reglas de negocio
 
-- [ ] Estados válidos: `pendiente`, `en_curso`, `completada`.
-- [ ] Un docente **solo ve y modifica sus propias inscripciones** (comprobar el dueño en el backend).
-- [ ] Al llegar el progreso a 100 %, el estado pasa a `completada` y se registra `completada_en`.
-- [ ] No se puede asignar dos veces la misma capacitación al mismo docente (la base ya lo impide; devuelve un mensaje claro, no un error técnico).
-- [ ] Toda asignación y cambio de estado queda con fecha.
-- [ ] Al completar se genera la constancia **dentro de una transacción** (`BEGIN` / `COMMIT`) para que nunca queden datos a medias.
+- [x] Estados válidos: `pendiente`, `en_curso`, `completada`.
+- [x] Un docente **solo ve y modifica sus propias inscripciones** (comprobar el dueño en el backend).
+- [x] Al llegar el progreso a 100 %, el estado pasa a `completada` y se registra `completada_en`.
+- [x] No se puede asignar dos veces la misma capacitación al mismo docente (la base ya lo impide; devuelve un mensaje claro, no un error técnico).
+- [x] Toda asignación y cambio de estado queda con fecha.
+- [x] Al completar se genera la constancia **dentro de una transacción** (`BEGIN` / `COMMIT`) para que nunca queden datos a medias.
 
 ### 4.4 Pantallas
 
-- [ ] Docente > **Mis capacitaciones:** tarjetas con barra de progreso, estado (Badge) y botón para actualizar.
-- [ ] Administrador > **Asignar:** elegir capacitación, marcar docentes y confirmar.
+- [x] Docente > **Mis capacitaciones:** tarjetas con barra de progreso, estado (Badge) y botón para actualizar.
+- [x] Administrador > **Asignar:** elegir capacitación, marcar docentes y confirmar.
 
 ### 4.5 Pruebas y cierre
 
-- [ ] Un docente no puede modificar la inscripción de otro (devuelve 403 o 404).
-- [ ] El progreso solo acepta valores de 0 a 100.
-- [ ] Asignar duplicado muestra un aviso entendible.
+- [x] Un docente no puede modificar la inscripción de otro (devuelve 403 o 404).
+- [x] El progreso solo acepta valores de 0 a 100.
+- [x] Asignar duplicado muestra un aviso entendible.
 
 ```bash
 git add .
@@ -1220,7 +1220,7 @@ git commit -m "feat: asignacion de capacitaciones y seguimiento de progreso"
 git push -u origin feature/asignacion-progreso
 ```
 
-- [ ] Pull Request y merge.
+- [x] Pull Request y merge.
 
 ---
 
@@ -1230,8 +1230,8 @@ git push -u origin feature/asignacion-progreso
 
 ### 5.1 Preparación
 
-- [ ] Rama: `feature/constancias`.
-- [ ] En `apps/api`: `npm install pdfkit qrcode`.
+- [x] Rama: `feature/constancias`.
+- [x] En `apps/api`: `npm install pdfkit qrcode`.
 
 ### 5.2 Endpoints
 
@@ -1243,22 +1243,22 @@ git push -u origin feature/asignacion-progreso
 
 ### 5.3 Reglas
 
-- [ ] **No se descarga** la constancia si la capacitación no está completada (validar en el backend).
-- [ ] Una sola constancia por inscripción (`UNIQUE` en la base).
-- [ ] La constancia incluye como mínimo: **nombre del docente, capacitación, fecha, duración y código** único; el QR apunta a la página de verificación.
-- [ ] El código se genera con un valor difícil de adivinar (por ejemplo `crypto.randomUUID()` recortado).
-- [ ] La verificación pública muestra solo lo necesario (nombre, capacitación, fecha), no datos sensibles.
+- [x] **No se descarga** la constancia si la capacitación no está completada (validar en el backend).
+- [x] Una sola constancia por inscripción (`UNIQUE` en la base).
+- [x] La constancia incluye como mínimo: **nombre del docente, capacitación, fecha, duración y código** único; el QR apunta a la página de verificación.
+- [x] El código se genera con un valor difícil de adivinar (por ejemplo `crypto.randomUUID()` recortado).
+- [x] La verificación pública muestra solo lo necesario (nombre, capacitación, fecha), no datos sensibles.
 
 ### 5.4 Pantallas
 
-- [ ] Docente > **Mis constancias:** lista con botón **Descargar PDF**.
-- [ ] Página pública **Verificar constancia** (campo de código y resultado).
+- [x] Docente > **Mis constancias:** lista con botón **Descargar PDF**.
+- [x] Página pública **Verificar constancia** (campo de código y resultado).
 
 ### 5.5 Pruebas y cierre
 
-- [ ] Intentar descargar una constancia de otro docente devuelve error de permisos.
-- [ ] Un código inventado en la verificación muestra "no válida".
-- [ ] El PDF abre bien y el QR se lee con el celular.
+- [x] Intentar descargar una constancia de otro docente devuelve error de permisos.
+- [x] Un código inventado en la verificación muestra "no válida".
+- [x] El PDF abre bien y el QR se lee con el celular.
 
 ```bash
 git add .
@@ -1266,7 +1266,7 @@ git commit -m "feat: constancias en PDF con codigo QR y verificacion publica"
 git push -u origin feature/constancias
 ```
 
-- [ ] Pull Request y merge.
+- [x] Pull Request y merge.
 
 ---
 
@@ -1276,7 +1276,7 @@ git push -u origin feature/constancias
 
 ### 6.1 Preparación
 
-- [ ] Rama: `feature/reportes`.
+- [x] Rama: `feature/reportes`.
 
 ### 6.2 Endpoints (solo administrador)
 
@@ -1288,18 +1288,18 @@ git push -u origin feature/constancias
 
 ### 6.3 Reglas
 
-- [ ] Los filtros son opcionales y combinables; construye el SQL con **parámetros** (nunca concatenes texto del usuario).
-- [ ] El CSV respeta los filtros aplicados.
-- [ ] Solo el administrador accede.
+- [x] Los filtros son opcionales y combinables; construye el SQL con **parámetros** (nunca concatenes texto del usuario).
+- [x] El CSV respeta los filtros aplicados.
+- [x] Solo el administrador accede.
 
 ### 6.4 Pantallas
 
-- [ ] Administrador > **Dashboard:** tarjetas con los totales y el porcentaje de cumplimiento (al final, si hay tiempo, una gráfica simple).
-- [ ] Administrador > **Reportes:** filtros arriba, tabla con resultados y botón **Exportar CSV**.
+- [x] Administrador > **Dashboard:** tarjetas con los totales y el porcentaje de cumplimiento (al final, si hay tiempo, una gráfica simple).
+- [x] Administrador > **Reportes:** filtros arriba, tabla con resultados y botón **Exportar CSV**.
 
 ### 6.5 Pruebas y cierre
 
-- [ ] Cada filtro por separado y combinados dan resultados coherentes.
+- [x] Cada filtro por separado y combinados dan resultados coherentes.
 - [ ] El CSV abre en Excel con tildes correctas (guárdalo en UTF-8 con BOM si hace falta).
 
 ```bash

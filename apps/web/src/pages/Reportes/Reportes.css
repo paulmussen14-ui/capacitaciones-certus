@@ -1,0 +1,40 @@
+.reportes-filtros {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-3);
+    margin-bottom: var(--space-4);
+}
+
+.reportes-filtros__limpiar {
+    display: flex;
+    align-items: flex-end;
+}
+
+.reportes-progreso {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-width: 8rem;
+}
+
+.reportes-progreso span {
+    min-width: 2.75rem;
+    font-weight: 700;
+    text-align: right;
+}
+
+.is-loading {
+    opacity: 0.6;
+}
+
+@media (min-width: 600px) {
+    .reportes-filtros {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (min-width: 1000px) {
+    .reportes-filtros {
+        grid-template-columns: repeat(4, 1fr);
+    }
+}
