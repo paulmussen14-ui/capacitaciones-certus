@@ -1375,21 +1375,21 @@ git push -u origin feature/calidad
 
 ### 8.1 Rama
 
-- [ ] `feature/docker-ci`.
+- [x] `feature/docker-ci`.
 
 ### 8.2 Dockerizar API y web
 
-- [ ] `apps/api/Dockerfile` (imagen de Node que instala dependencias y ejecuta `npm start`).
-- [ ] `apps/web/Dockerfile` en dos etapas: compila con Vite y sirve los archivos con Nginx.
-- [ ] `.dockerignore` en cada app (excluye `node_modules` y `.env`).
-- [ ] Agregar los servicios `api` y `web` a `docker-compose.yml`, con la API apuntando a la base por el nombre del servicio (`DB_HOST=db`).
-- [ ] `docker compose up --build` levanta los tres servicios y todo funciona.
+- [x] `apps/api/Dockerfile` (imagen de Node que instala dependencias y ejecuta `npm start`).
+- [x] `apps/web/Dockerfile` en dos etapas: compila con Vite y sirve los archivos con Nginx.
+- [x] `.dockerignore` en cada app (excluye `node_modules` y `.env`).
+- [x] Agregar los servicios `api` y `web` a `docker-compose.yml`, con la API apuntando a la base por el nombre del servicio (`DB_HOST=db`).
+- [x] `docker compose up --build` levanta los tres servicios y todo funciona.
 
 > Pídeme los Dockerfiles cuando llegues aquí y los armamos juntos.
 
 ### 8.3 GitHub Actions
 
-- [ ] Crea `.github/workflows/ci.yml` (y borra el `.gitkeep` de esa carpeta):
+- [x] Crea `.github/workflows/ci.yml` (y borra el `.gitkeep` de esa carpeta):
 
 ```yaml
 name: CI
@@ -1433,10 +1433,10 @@ jobs:
       - run: npm run build
 ```
 
-- [ ] Sube la rama, abre el Pull Request y confirma que aparecen las verificaciones (✔ verde).
-- [ ] Si hay fallos, entra a la pestaña **Actions** de GitHub, abre el trabajo que falló y lee el error.
-- [ ] (Opcional) Activa **Dependabot** en Settings > Security para recibir avisos de dependencias.
-- [ ] (Opcional) Agrega el badge del CI en el README.
+- [x] Sube la rama, abre el Pull Request y confirma que aparecen las verificaciones (✔ verde).
+- [x] Si hay fallos, entra a la pestaña **Actions** de GitHub, abre el trabajo que falló y lee el error.
+- [x] (Opcional) Activa **Dependabot** en Settings > Security para recibir avisos de dependencias.
+- [x] (Opcional) Agrega el badge del CI en el README.
 
 ```bash
 git add .
@@ -1444,7 +1444,7 @@ git commit -m "ci: Dockerfiles, compose completo y GitHub Actions"
 git push -u origin feature/docker-ci
 ```
 
-- [ ] Pull Request y merge.
+- [x] Pull Request y merge.
 
 ### 8.4 Copias de seguridad (sirve para el criterio de viabilidad)
 
