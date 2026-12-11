@@ -1,3 +1,6 @@
+# Dos formas de trabajar (ver README):
+#   Desarrollo:  docker compose up -d db      (API y web con npm run dev)
+#   Completo:    docker compose up --build    (db + api + web en Docker)
 services:
   db:
     image: postgres:16
@@ -8,9 +11,72 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: ${POSTGRES_DB}
     ports:
-      - ${POSTGRES_PORT}:5432
+      - ${POSTGRES_PORT:-5432}:5432
     volumes:
       - db_data:/var/lib/postgresql/data
+      # Solo se ejecutan cuando el volumen db_data está VACÍO (primer arranque).
+      # schema.sql tiene DROP TABLE: nunca se vuelve a correr sobre una base con datos.
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./database/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  api:
+    build: ./apps/api
+    container_name: capacitaciones_api
+    restart: unless-stopped
+    init: true
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      # Dentro de la red de Docker la base es "db:5432", sin importar POSTGRES_PORT del .env
+      DB_HOST: db
+      POSTGRES_PORT: "5432"
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Falta POSTGRES_PASSWORD en el .env}
+      POSTGRES_DB: ${POSTGRES_DB}
+      API_PORT: "3000"
+      # development: cookie de sesión sin "Secure" (funciona con http://localhost).
+      # Para un servidor real con HTTPS pon API_NODE_ENV=production y secretos reales.
+      NODE_ENV: ${API_NODE_ENV:-development}
+      SESSION_SECRET: ${SESSION_SECRET:?Falta SESSION_SECRET en el .env}
+      SESSION_HOURS: ${SESSION_HOURS:-8}
+      ALLOWED_EMAIL_DOMAIN: ${ALLOWED_EMAIL_DOMAIN:?Falta ALLOWED_EMAIL_DOMAIN en el .env}
+      # URL con la que se abre la web (CORS y enlace del QR de las constancias)
+      PUBLIC_WEB_URL: ${DOCKER_PUBLIC_WEB_URL:-http://localhost:8080}
+      # Un proxy (Nginx) delante de la API
+      TRUST_PROXY: "1"
+      # Solo para: docker compose exec api npm run seed:usuarios
+      SEED_PASSWORD: ${SEED_PASSWORD:-}
+    volumes:
+      - uploads:/app/uploads
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/api/health > /dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  web:
+    build: ./apps/web
+    container_name: capacitaciones_web
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - ${WEB_PORT:-8080}:80
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/ > /dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
 volumes:
   db_data:
+  uploads:
