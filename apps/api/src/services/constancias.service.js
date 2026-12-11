@@ -1,3 +1,4 @@
+import { env } from "../config/env.js";
 import { ForbiddenError, NotFoundError } from "../errors/AppError.js";
 import * as constanciasRepository from "../repositories/constancias.repository.js";
 import { generarPdfConstancia } from "./constanciaPdf.js";
@@ -11,8 +12,7 @@ function nombreCompleto(fila) {
 
 // El QR y el enlace apuntan a la página pública de verificación de la web
 function urlBaseWeb() {
-    const base = process.env.PUBLIC_WEB_URL || "http://localhost:5173";
-    return base.replace(/\/+$/, "");
+    return env.webUrl;
 }
 
 export function listarDe(usuario) {

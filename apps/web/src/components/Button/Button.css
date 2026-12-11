@@ -60,3 +60,13 @@
 .btn--danger:hover:not(:disabled) {
   filter: brightness(0.9);
 }
+
+/* En pantallas táctiles los botones miden al menos 44 px de alto */
+@media (pointer: coarse) {
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.75rem;
+  }
+}

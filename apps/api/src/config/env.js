@@ -23,8 +23,30 @@ const sessionSecret = process.env.SESSION_SECRET;
     );
     }
 
+    // Dirección pública de la web (CORS y enlaces de verificación de constancias)
+    const webUrl = (process.env.PUBLIC_WEB_URL || "http://localhost:5173")
+    .trim()
+    .replace(/\/+$/, "");
+
+    // En producción no se aceptan los valores de ejemplo de .env.example
+    if (nodeEnv === "production") {
+    const conValorDeEjemplo = [
+        ["SESSION_SECRET", sessionSecret],
+        ["POSTGRES_PASSWORD", process.env.POSTGRES_PASSWORD],
+    ].filter(([, valor]) => !valor || valor.startsWith("cambia_"));
+
+    if (conValorDeEjemplo.length > 0) {
+        throw new Error(
+        `Configura valores reales en el .env de producción: ${conValorDeEjemplo
+            .map(([nombre]) => nombre)
+            .join(", ")}.`,
+        );
+    }
+    }
+
     export const env = {
     nodeEnv,
+    webUrl,
     port: Number(process.env.API_PORT) || 3000,
     db: {
         host: process.env.DB_HOST || "localhost",

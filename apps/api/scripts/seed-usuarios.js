@@ -67,5 +67,5 @@ try {
     console.error("No se pudieron crear los usuarios:", error.message);
     process.exitCode = 1;
 } finally {
-    ;
+    await pool.end();
 }
